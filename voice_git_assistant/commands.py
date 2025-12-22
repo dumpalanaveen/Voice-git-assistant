@@ -1,7 +1,3 @@
-"""
-Command parsing and mapping for Voice Git Assistant
-Maps natural language to Git commands
-"""
 
 import re
 from typing import Optional, Dict, List, Tuple, Any
@@ -10,23 +6,18 @@ try:
     from .config import CONFIG
     from .utils import get_logger, safe_string_conversion
 except ImportError:
-    # Fallback for direct execution
     from config import CONFIG
     from utils import get_logger, safe_string_conversion
 
 logger = get_logger(__name__)
 
-# Comprehensive voice command dictionary
 VOICE_COMMANDS = {
-    # Repository commands
     "initialize repository": "git init",
     "git init": "git init",
     "start repository": "git init",
     "init repo": "git init",
     "create repo": "git init",
     "new repository": "git init",
-
-    # Status commands
     "show status": "git status",
     "git status": "git status",
     "check status": "git status",
@@ -36,7 +27,6 @@ VOICE_COMMANDS = {
     "what is the status": "git status",
     "how is the repo": "git status",
 
-    # Add commands
     "add all": "git add .",
     "stage all changes": "git add .",
     "git add": "git add .",
@@ -46,14 +36,12 @@ VOICE_COMMANDS = {
     "add changes": "git add .",
     "stage changes": "git add .",
 
-    # Commit commands (default)
     "commit default": f"git commit -m '{CONFIG['default_commit_message']}'",
     "commit changes": f"git commit -m '{CONFIG['default_commit_message']}'",
     "commit all": f"git commit -m '{CONFIG['default_commit_message']}'",
     "save changes": f"git commit -m '{CONFIG['default_commit_message']}'",
     "commit": f"git commit -m '{CONFIG['default_commit_message']}'",
 
-    # Pull commands
     "pull latest": "git pull",
     "git pull": "git pull",
     "pull changes": "git pull",
@@ -62,7 +50,6 @@ VOICE_COMMANDS = {
     "get latest": "git pull",
     "update repo": "git pull",
 
-    # Push commands
     "push to origin": "git push",
     "git push": "git push",
     "push changes": "git push",
@@ -70,28 +57,25 @@ VOICE_COMMANDS = {
     "upload changes": "git push",
     "send to remote": "git push",
 
-    # Branch listing
     "list branches": "git branch",
     "show branches": "git branch",
     "branches": "git branch",
     "all branches": "git branch -a",
     "local branches": "git branch",
 
-    # Log commands
     "show log": "git log --oneline -10",
     "git log": "git log --oneline -10",
     "commit history": "git log --oneline -10",
     "history": "git log --oneline -10",
     "recent commits": "git log --oneline -10",
 
-    # Diff commands
+    
     "show diff": "git diff",
     "git diff": "git diff",
     "changes": "git diff",
     "differences": "git diff",
     "compare changes": "git diff",
 
-    # Exit commands
     "exit": "EXIT",
     "quit": "EXIT",
     "stop listening": "EXIT",
@@ -101,17 +85,13 @@ VOICE_COMMANDS = {
 }
 
 class CommandParser:
-    """Parses natural language commands into Git operations"""
 
     def __init__(self):
-        """Initialize the command parser"""
         self.voice_commands = VOICE_COMMANDS
         self.command_mappings = self._build_command_mappings()
 
     def _build_command_mappings(self) -> Dict[str, Dict[str, Any]]:
-        """Build the mapping of natural language patterns to Git commands"""
         return {
-            # Status commands
             'status': {
                 'patterns': [
                     r'\b(status|state|condition|situation|how.*repo|what.*changed)\b',
@@ -121,7 +101,6 @@ class CommandParser:
                 'description': 'Show repository status'
             },
 
-            # Add commands
             'add_all': {
                 'patterns': [
                     r'\b(add|stage|include|track)\b.*\b(all|everything|files?)\b',
@@ -132,7 +111,7 @@ class CommandParser:
                 'description': 'Stage all changes'
             },
 
-            # Commit commands
+
             'commit_default': {
                 'patterns': [
                     r'\b(commit|save|record|checkpoint)\b.*\b(changes?|files?)\b',
@@ -151,7 +130,6 @@ class CommandParser:
                 'description': 'Commit with custom message'
             },
 
-            # Push commands
             'push_default': {
                 'patterns': [
                     r'\b(push|upload|send|publish)\b(?!.*branch|to)',
@@ -166,11 +144,10 @@ class CommandParser:
                     r'\b(push|upload|send)\b.*\b(to|branch)\b.*\b(\w+)\b',
                     r'\b(push|upload)\b.*\b(\w+)\b.*\b(branch)\b'
                 ],
-                'git_commands': [],  # Dynamic command building
+                'git_commands': [], 
                 'description': 'Push to specific branch'
             },
 
-            # Pull commands
             'pull_default': {
                 'patterns': [
                     r'\b(pull|fetch|download|get|retrieve)\b.*\b(changes?|code|latest)\b',
@@ -184,17 +161,16 @@ class CommandParser:
                 'patterns': [
                     r'\b(pull|fetch)\b.*\b(from|branch)\b.*\b(\w+)\b'
                 ],
-                'git_commands': [],  # Dynamic command building
+                'git_commands': [],
                 'description': 'Pull from specific branch'
             },
 
-            # Branch commands
             'create_branch': {
                 'patterns': [
                     r'\b(create|make|new)\b.*\b(branch|branch)\b.*\b([\w\-_]+)\b',
                     r'\b(branch|branch)\b.*\b([\w\-_]+)\b'
                 ],
-                'git_commands': [],  # Dynamic command building
+                'git_commands': [], 
                 'description': 'Create new branch'
             },
 
@@ -203,7 +179,7 @@ class CommandParser:
                     r'\b(switch|change|go)\b.*\b(to|branch)\b.*\b([\w\-_]+)\b',
                     r'\b(checkout|switch)\b.*\b([\w\-_]+)\b'
                 ],
-                'git_commands': [],  # Dynamic command building
+                'git_commands': [],
                 'description': 'Switch to branch'
             },
 
@@ -216,7 +192,6 @@ class CommandParser:
                 'description': 'List all branches'
             },
 
-            # Log commands
             'show_log': {
                 'patterns': [
                     r'\b(log|history|commits|timeline)\b',
@@ -226,7 +201,6 @@ class CommandParser:
                 'description': 'Show commit history'
             },
 
-            # Diff commands
             'show_diff': {
                 'patterns': [
                     r'\b(diff|difference|changes|compare)\b',
@@ -236,7 +210,6 @@ class CommandParser:
                 'description': 'Show changes'
             },
 
-            # Init command
             'init_repo': {
                 'patterns': [
                     r'\b(init|initialize|start|create)\b.*\b(repo|repository)\b'
@@ -247,24 +220,14 @@ class CommandParser:
         }
 
     def parse_command(self, text: str) -> Optional[Dict[str, Any]]:
-        """
-        Parse natural language text into a Git command
 
-        Args:
-            text: Natural language input text
-
-        Returns:
-            Dictionary with command details or None if not recognized
-        """
         if not text or not text.strip():
             return None
 
-        # Normalize text
         text = text.lower().strip()
 
         logger.debug(f"Parsing command: '{text}'")
 
-        # First, check for exit commands
         if text in ["exit", "quit", "stop listening", "goodbye", "bye", "stop"]:
             return {
                 'command': 'exit',
@@ -274,12 +237,10 @@ class CommandParser:
                 'confidence': 1.0
             }
 
-        # Check for dynamic commands (commit messages, branch names)
         dynamic_result = self._parse_dynamic_commands(text)
         if dynamic_result:
             return dynamic_result
 
-        # Check the voice commands dictionary
         if text in self.voice_commands:
             git_command = self.voice_commands[text]
             if git_command == "EXIT":
@@ -299,7 +260,6 @@ class CommandParser:
                     'confidence': 1.0
                 }
 
-        # Fallback to regex-based parsing for more complex patterns
         for command_name, command_info in self.command_mappings.items():
             result = self._match_command(text, command_name, command_info)
             if result:
@@ -565,3 +525,4 @@ class CommandParser:
                 commands.add(cmd_type)
 
         return sorted(list(commands))
+
